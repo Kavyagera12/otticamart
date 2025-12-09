@@ -1,20 +1,44 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Mail, ArrowRight, Instagram, Twitter, Facebook, Loader2 } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { Loader2, Star, Zap, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useRef } from "react";
+
+const Marquee = ({ text, direction = 1 }: { text: string; direction?: number }) => {
+  return (
+    <div className="flex overflow-hidden whitespace-nowrap bg-white text-black py-4 border-y border-black/5">
+      <motion.div
+        className="flex gap-12 text-sm font-medium tracking-[0.2em] uppercase items-center opacity-80"
+        animate={{ x: direction * -1000 }}
+        transition={{
+          repeat: Infinity,
+          ease: "linear",
+          duration: 30,
+        }}
+      >
+        {[...Array(10)].map((_, i) => (
+          <span key={i} className="flex items-center gap-12">
+            {text} <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+};
 
 export default function Home() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: containerRef });
+  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
     setStatus("loading");
-    // Simulate API call
     setTimeout(() => {
       setStatus("success");
       setEmail("");
@@ -22,61 +46,68 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-black text-amber-100 selection:bg-amber-500 selection:text-black">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none">
+    <div ref={containerRef} className="relative min-h-screen max-h-screen flex flex-col bg-[#FDFCF8] text-neutral-900 overflow-hidden font-sans selection:bg-amber-200 selection:text-black">
+      
+      {/* Background Texture */}
+      <div className="absolute inset-0 bg-grid-black opacity-[0.4] pointer-events-none" />
+      <div className="absolute inset-0 opacity-[0.5] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] pointer-events-none mix-blend-multiply" />
+
+      {/* Shapes (Subtle & Light) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-           initial={{ opacity: 0 }}
-           animate={{ opacity: 0.1 }}
-           transition={{ duration: 2 }}
-           className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500 rounded-full blur-[128px]"
+            animate={{ 
+                rotate: 360,
+                scale: [1, 1.1, 1],
+            }}
+            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-amber-200/40 rounded-full blur-[120px]"
         />
-        <motion.div
-           initial={{ opacity: 0 }}
-           animate={{ opacity: 0.05 }}
-           transition={{ duration: 2, delay: 1 }}
-           className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-amber-700 rounded-full blur-[128px]"
+        <motion.div 
+            animate={{ 
+                x: [-30, 30, -30],
+                y: [-30, 30, -30],
+            }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-1/2 -left-32 w-80 h-80 bg-orange-100/60 rounded-full blur-[100px]"
         />
-        {/* Grain overlay (css pattern) */}
-        <div className="absolute inset-0 opacity-[0.03] bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150 mix-blend-overlay"></div>
       </div>
 
-      <main className="relative z-10 w-full max-w-4xl px-6 flex flex-col items-center text-center gap-8">
-        
-        {/* Logo Area */}
-        <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative flex flex-col items-center gap-4"
-        >
-            <div className="text-xs tracking-[0.4em] font-sans font-medium uppercase text-amber-500/80">
-                Premium Eyewear
+      {/* Top Navigation / Header */}
+      <header className="fixed top-0 w-full z-50 px-8 py-6 flex justify-between items-center bg-transparent">
+         <div className="flex items-center ">
+            <div className="relative w-12 h-12 md:w-14 md:h-14">
+                <Image 
+                    src="/otticamart-logo.svg" 
+                    alt="OtticaMart Logo" 
+                    fill 
+                    className="object-contain invert-0"
+                    priority
+                />
             </div>
-            <div className="relative w-48 h-16 md:w-64 md:h-20">
-              <Image 
-                src="/otticamart-logo.svg" 
-                alt="OtticaMart Logo" 
-                fill 
-                className="object-contain dark:invert"
-                priority
-              />
-            </div>
-        </motion.div>
+            <span className="font-sans text-xl md:text-4xl font-bold tracking-tight  text-neutral-900">
+                OtticaMart
+            </span>
+         </div>
+         <nav className="flex gap-8 text-sm font-medium tracking-widest text-neutral-600">
+             <span className="hover:text-amber-600 cursor-pointer transition-colors uppercase">About Us</span>
+         </nav>
+      </header>
 
-        {/* Content */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="space-y-6 max-w-xl mx-auto mt-2"
+      <main className="flex-1 flex flex-col justify-center items-center relative z-10 px-6 pt-24 pb-12">
+        
+        {/* Main Content */}
+        <motion.div 
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative text-center w-full max-w-5xl"
         >
-          <div className="flex flex-col gap-3">
+             {/* Animated Badge */}
              <motion.div 
-               className="flex items-center justify-center gap-1 text-amber-500 font-medium tracking-widest uppercase text-2xl"
+               className="inline-flex items-center justify-center gap-2 bg-neutral-100 px-6 py-2 rounded-full border border-neutral-200 text-amber-600 font-bold tracking-[0.2em] uppercase text-xl sm:text-2xl mb-8 shadow-sm"
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
-               transition={{ delay: 0.5 }}
+               transition={{ delay: 0.2 }}
              >
                 <span>Coming Soon</span>
                 <span className="flex">
@@ -97,89 +128,70 @@ export default function Home() {
                   ))}
                 </span>
              </motion.div>
-            <h1 className="text-4xl md:text-6xl font-serif font-bold bg-gradient-to-br from-amber-100 via-amber-200 to-amber-600 bg-clip-text text-transparent pb-2">
-              Vision Redefined.
-            </h1>
-            <p className="text-lg text-amber-100/70 leading-relaxed font-sans max-w-lg mx-auto">
-              Discover a curated collection of luxury sunglasses that blend timeless style with modern craftsmanship. 
-              The future of eyewear is almost here.
-            </p>
-          </div>
+             
+             {/* Heading */}
+             <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-serif font-medium leading-[1] tracking-tight text-neutral-900 drop-shadow-lg mt-2">
+                <span className="font-bold bg-amber-200 px-8 py-1 pb-6 sm:pb-16 rounded-8">Timeless </span><br className="hidden md:block"/>
+                <span className="font-bold italic text-amber-600">Vision.</span>
+             </h1>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="w-full max-w-sm mx-auto flex flex-col gap-3 pt-4">
-             <div className="relative group">
-                <div className="absolute -inset-0.5 bg-amber-500 rounded-full opacity-30 group-hover:opacity-100 blur transition duration-200"></div>
-                <div className="relative flex items-center bg-zinc-950 rounded-full border border-amber-900/40 p-1.5 focus-within:border-amber-500/50 transition-colors">
-                    <Mail className="absolute left-4 w-5 h-5 text-amber-500/50" />
+             {/* Subtext */}
+             <motion.p 
+                style={{ y }}
+                className="mt-16 text-lg text-neutral-500 max-w-lg mx-auto leading-relaxed font-medium"
+             >
+                The ultimate destination for luxury eyewear. <br />
+                Redefining your perspective, one frame at a time.
+             </motion.p>
+        </motion.div>
+
+        {/* Signup Card */}
+        <motion.div 
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
+            className="w-full max-w-md mt-16 relative"
+        >
+             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="relative group bg-white p-2 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex items-center transition-shadow hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
                     <input 
                         type="email" 
-                        placeholder="Join the waitlist" 
-                        className="w-full bg-transparent pl-12 pr-4 py-3 text-amber-100 placeholder:text-amber-100/30 focus:outline-none font-sans"
+                        placeholder="Your email for exclusive access" 
+                        className="flex-1 bg-transparent px-6 py-3 text-neutral-900 placeholder:text-neutral-400 focus:outline-none text-sm font-medium"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        required
                         disabled={status === "loading" || status === "success"}
                     />
                     <button 
-                        type="submit"
-                        disabled={status === "loading" || status === "success"}
-                        className="flex items-center justify-center p-3 rounded-full bg-amber-600 hover:bg-amber-500 text-black transition-all hover:scale-105 active:scale-95 disabled:hover:scale-100 disabled:opacity-50"
+                    type="submit"
+                    disabled={status === "loading" || status === "success"}
+                    className="bg-neutral-900 hover:bg-neutral-800 text-white p-3 rounded-full transition-all active:scale-95 disabled:opacity-50"
                     >
                         {status === "loading" ? (
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                        ) : status === "success" ? (
-                             <ArrowRight className="w-5 h-5" /> 
+                            <Loader2 className="w-5 h-5 animate-spin"/> 
                         ) : (
-                            <ArrowRight className="w-5 h-5" />
+                            <ShoppingBag className="w-5 h-5" />
                         )}
                     </button>
                 </div>
-            </div>
-            {status === "success" && (
-                <motion.p 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-emerald-400 text-sm font-medium"
-                >
-                    You're on the list. Stay tuned.
-                </motion.p>
-            )}
-          </form>
-        </motion.div>
-        
-        {/* Footer / Socials */}
-        <motion.div
-           initial={{ opacity: 0 }}
-           animate={{ opacity: 1 }}
-           transition={{ duration: 1, delay: 0.6 }}
-           className="mt-8 flex gap-6"
-        >
-             {[
-                 { icon: Instagram, href: "https://www.instagram.com/otticamart?utm_source=qr&igsh=MXNjc3p6YncyaWdldQ==" },
-                 { icon: Twitter, href: "#" },
-                 { icon: Facebook, href: "#" }
-             ].map((Item, idx) => (
-                 <Link 
-                    key={idx} 
-                    href={Item.href}
-                    className="p-3 rounded-full bg-zinc-900/50 border border-amber-900/20 text-amber-500/60 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-900 transition-all duration-300"
-                 >
-                    <Item.icon className="w-5 h-5" />
-                 </Link>
-             ))}
-        </motion.div>
-
-        <motion.div 
-            className="absolute bottom-6 text-[10px] md:text-xs text-amber-900/40 font-sans tracking-[0.2em] w-full text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1 }}
-        >
-            © {new Date().getFullYear()} OTTICAMART. ALL RIGHTS RESERVED.
+                {status === "success" && (
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center text-xs font-semibold text-emerald-600 tracking-wide uppercase"
+                    >
+                        Welcome to the Inner Circle
+                    </motion.div>
+                )}
+            </form>
         </motion.div>
 
       </main>
+
+      {/* Footer Marquee */}
+      <footer className="relative z-10 bg-white/80 backdrop-blur-md">
+         <Marquee text="GRAND OPENING SOON • NEW ARRIVALS • DESIGNER FRAMES" />
+      </footer>
     </div>
   );
 }

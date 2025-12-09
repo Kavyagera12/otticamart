@@ -14,14 +14,16 @@
   --amber-900: #78350f;
   --amber-950: #451a03;
 
-  --background: #0a0a0a; /* Dark background */
-  --foreground: #fef3c7; /* Amber-100 for text */
+  --background: #0a0a0a;
+  /* Dark background */
+  --foreground: #fef3c7;
+  /* Amber-100 for text */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
+
   --color-amber-50: var(--amber-50);
   --color-amber-100: var(--amber-100);
   --color-amber-200: var(--amber-200);
@@ -42,4 +44,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.bg-grid-black {
+  background-size: 40px 40px;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
 }
