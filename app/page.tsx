@@ -84,7 +84,7 @@ export default function Home() {
                     priority
                 />
             </div>
-            <span className="font-sans text-xl md:text-4xl font-bold tracking-tight  text-neutral-900">
+            <span className="font-serif text-xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-amber-700 via-orange-600 to-rose-600 bg-clip-text text-transparent">
                 OtticaMart
             </span>
          </div>
